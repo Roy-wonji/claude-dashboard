@@ -1,0 +1,34 @@
+services:
+  dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: claude-dashboard:latest
+    container_name: claude-dashboard
+    restart: unless-stopped
+    ports:
+      - '${PORT:-8080}:8080'
+    environment:
+      NODE_ENV: production
+      PORT: 8080
+      CLAUDE_HOME: /data/claude
+      EXTRA_WORKSPACE_SETTINGS_DIR: /data/extra-settings
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      DISCORD_WEBHOOK_URL: ${DISCORD_WEBHOOK_URL:-}
+      DISCORD_BOT_TOKEN: ${DISCORD_BOT_TOKEN:-}
+      DISCORD_MENTION: ${DISCORD_MENTION:-}
+      DISCORD_ALLOWED_USERS: ${DISCORD_ALLOWED_USERS:-}
+      CLAUDE_RUN_TIMEOUT_MS: ${CLAUDE_RUN_TIMEOUT_MS:-60000}
+    volumes:
+      # 대시보드는 ~/.claude 만 read-only로 마운트해서 데이터 읽음
+      - ${HOME}/.claude:/data/claude:ro
+      # ~/.claude.json (mcpServers / 커넥터 데이터)
+      - ${HOME}/.claude.json:/data/.claude.json:ro
+      # workspace settings mirror (hook 파이프라인 데이터 소스)
+      - ${HOME}/claude-dashboard/extra-settings:/data/extra-settings:ro
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '--spider', 'http://localhost:8080/api/briefing/overview']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
