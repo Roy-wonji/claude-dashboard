@@ -1,0 +1,17 @@
+node_modules
+dist
+.git
+.env
+.env.local
+.env.*.local
+*.log
+coverage
+.DS_Store
+.vscode
+.idea
+test
+*.spec.ts
+README.md
+PLAN.md
+.claude
+.omc
